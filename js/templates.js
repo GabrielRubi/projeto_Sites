@@ -33,5 +33,5 @@ function norm(p) {
         g('servicos').items = p.services || S.s; g('produtos').items = p.products || S.p; g('horarios').items = p.hours || HRS;
         p.sections = s.filter(x => o[x.type] !== 0)
     }
-    p.tpl = p.tpl || 0; p.email = p.email || ''; p.maps = p.maps || ''; p.font = p.font || S.f; p.btn = p.btn || 'round'; p.gap = p.gap || 'normal'; return p
+    return sanitizeProject(p)
 }

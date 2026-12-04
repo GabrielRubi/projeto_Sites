@@ -9,17 +9,17 @@ function home() {
 function gallery() {
     md(`<h2>Escolha um modelo</h2><div class="chips">${['', ...Object.keys(SEG)].map(k => `<button class="b${gf == k ? ' on' : ''}" onclick="gf='${k}';gallery()">${k ? SEG[k].n : 'Todos'}</button>`).join('')}</div><div class="cg">${Object.keys(SEG).filter(k => !gf || gf == k).flatMap(k => [0, 1].map(t => { const S = SEG[k]; return `<div class="pcd"><div class="tb" onclick="pick('${k}',${t})">${thumb(mk(k, t, S.ex))}</div><div class="pb"><b>${S.n} — ${S.t[t]}</b><small>${S.n}</small><p>${t == 0 ? (S.k ? 'Visual escuro, banner em tela cheia e cards em destaque' : 'Banner em tela cheia, cards e galeria em mosaico') : 'Hero dividido, lista numerada e estilo editorial'}</p><button class="b pr" onclick="pick('${k}',${t})">Selecionar</button></div></div>` })).join('')}</div>`, 'wd')
 }
-function pick(k, t) { ask('Novo projeto', '', 'Criar projeto', n => { if (!n) return toast('Informe o nome da empresa', 'err'); const p = mk(k, t, n); P.unshift(p); save(); md(); edit(p.id); toast('Projeto criado', 'ok') }, SEG[k].ex) }
-function dup(id) { const i = P.findIndex(x => x.id == id), c = JSON.parse(JSON.stringify(P[i])); c.id = 'p' + Date.now() + u(); c.name += ' (cópia)'; P.splice(i + 1, 0, c); save(); home(); toast('Projeto duplicado', 'ok') }
-function ren(id) { const p = P.find(x => x.id == id); ask('Renomear projeto', p.name, 'Salvar', n => { if (!n) return toast('Informe um nome', 'err'); p.name = n; save(); md(); cur ? ($('.nm').textContent = n) : home(); toast('Renomeado', 'ok') }) }
-function del(id) { const p = P.find(x => x.id == id); confirmBox('Excluir "' + p.name + '"? Esta ação não pode ser desfeita.', () => { P = P.filter(x => x.id != id); save(); home(); toast('Projeto excluído') }) }
+function pick(k, t) { ask('Novo projeto', '', 'Criar projeto', n => { if (!n) return toast('Informe o nome da empresa', 'err'); const p = mk(k, t, n); P.unshift(p); md(); if (edit(p.id)) toast('Projeto criado', 'ok') }, SEG[k].ex) }
+function dup(id) { const i = P.findIndex(x => x.id == id), c = JSON.parse(JSON.stringify(P[i])); c.id = 'p' + Date.now() + u(); c.name += ' (cópia)'; P.splice(i + 1, 0, c); const saved = save(); home(); if (saved) toast('Projeto duplicado', 'ok') }
+function ren(id) { const p = P.find(x => x.id == id); ask('Renomear projeto', p.name, 'Salvar', n => { if (!n) return toast('Informe um nome', 'err'); p.name = n; md(); const saved = cur ? ($('.nm').textContent = n, saveAndReport()) : (home(), save()); if (saved) toast('Renomeado', 'ok') }) }
+function del(id) { const p = P.find(x => x.id == id); confirmBox('Excluir "' + p.name + '"? Esta ação não pode ser desfeita.', () => { P = P.filter(x => x.id != id); const saved = save(); home(); if (saved) toast('Projeto excluído') }) }
 function edit(id) {
     cur = P.find(x => x.id == id); U = []; R2 = []; PY = 0; last = JSON.stringify(cur); tab = 'c'; openS = null;
     $('#main').innerHTML = `<div class="ed"><div class="pn"><div class="tabs">${[['c', 'Conteúdo'], ['v', 'Visual'], ['i', 'Contato']].map(t => `<button data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div id="pf"></div></div>
  <div class="sg"><div class="bar"><b class="nm" title="Renomear" onclick="ren(cur.id)">${e(cur.name)}</b><span id="st" class="stt ok">✓ Salvo</span><i class="sp"></i>
  <div class="grp">${[['100%', 'pc', 'Computador'], ['820px', 'tab', 'Tablet'], ['390px', 'ph', 'Celular']].map(d => `<button class="b ic dv" data-d="${d[0]}" title="${d[2]}">${I(d[1])}</button>`).join('')}</div><i class="sp"></i>
  <button class="b ic" title="Desfazer (Ctrl+Z)" onclick="undo()">${I('undo')}</button><button class="b ic" title="Refazer (Ctrl+Y)" onclick="redo()">${I('redo')}</button>
- <button class="b" onclick="exportModal()">${I('dl')} Exportar</button><button class="b pr" title="Ctrl+Enter" onclick="pres()">${I('play')} Apresentar ao cliente</button></div><div class="vw"><iframe id="fr"></iframe></div></div></div>`;
+ <button class="b" onclick="exportModal()">${I('dl')} Exportar</button><button class="b pr" title="Ctrl+Enter" onclick="pres()">${I('play')} Apresentar ao cliente</button></div><div class="vw"><iframe id="fr" sandbox="${PREVIEW_SANDBOX}"></iframe></div></div></div>`;
     document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; panel() });
     document.querySelectorAll('.dv').forEach(b => b.onclick = () => { dev = b.dataset.d; setDev() });
     const pf = $('#pf');
@@ -45,11 +45,12 @@ function edit(id) {
         chg()
     };
     setDev(); panel(); pv()
+    return saveAndReport()
 }
 function setDev() { const f = $('#fr'); f.style.width = dev; f.style.height = dev == '390px' ? 'min(100%,844px)' : dev == '820px' ? 'min(100%,1100px)' : '100%'; document.querySelectorAll('.dv').forEach(b => b.classList.toggle('on', b.dataset.d == dev)) }
-let PY = 0, PU = ''; addEventListener('message', ev => { if (ev.data && typeof ev.data.sp == 'number') PY = ev.data.sp });
-const blobUrl = h => URL.createObjectURL(new Blob([h], { type: 'text/html' }));
-function pv() { const f = $('#fr'); if (!f || !cur) return; if (PU) URL.revokeObjectURL(PU); PU = blobUrl(page(cur, s => s, 'pv', PY)); f.src = PU }
+const PREVIEW_SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
+let PY = 0; addEventListener('message', ev => { if (ev.data && typeof ev.data.sp == 'number') PY = ev.data.sp });
+function pv() { const f = $('#fr'); if (!f || !cur) return; f.srcdoc = page(cur, s => s, 'pv', PY) }
 const fi = (l, a, v, t) => `<label class="fl">${l}</label>${t ? `<textarea ${a}>${e(v)}</textarea>` : `<input ${a} value="${e(v)}">`}`;
 const se = (l, k, o) => `<label class="fl">${l}</label><select data-k="${k}">${o.map(x => `<option value="${x[0]}"${cur[k] == x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select>`;
 function panel() {

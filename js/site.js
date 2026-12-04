@@ -40,7 +40,7 @@ function body(p, img) {
         cards = (s, f) => `<div class="g">${lines(s.items).map(f).join('')}</div>`;
     const R = {
         hero: s => {
-            const b = `<a class="bt" href="${e(s.link || w || '#' + ct)}">${e(s.cta)}</a>`, L = lines(s.items), st = L.length ? `<div class="st">${L.map(a => `<div><b>${e(a[0])}</b><span>${e(a[1])}</span></div>`).join('')}</div>` : '';
+            const b = `<a class="bt" href="${e(safeUrl(s.link) || w || '#' + ct)}">${e(s.cta)}</a>`, L = lines(s.items), st = L.length ? `<div class="st">${L.map(a => `<div><b>${e(a[0])}</b><span>${e(a[1])}</span></div>`).join('')}</div>` : '';
             return T == 0 ? `<header class="hero" id="${s.id}"><div class="in"><h1>${e(s.title)}</h1><p>${e(s.text)}</p>${b}${st}</div></header>`
                 : `<header class="hs" id="${s.id}"><div><h1>${e(s.title)}</h1><p>${e(s.text)}</p>${b}${st}</div><div class="ar" data-b="${e(L[0] ? L[0].join(' ') : S.n)}">${p.banner ? '' : S.i}</div></header>`
         },
@@ -50,16 +50,16 @@ function body(p, img) {
         depoimentos: s => wrap(s, cards(s, a => `<div class="cd"><p class="tq">${e(a[1])}</p><h3 style="font-size:16px">${e(a[0])}</h3></div>`)),
         galeria: s => { const im = s.imgs || []; return wrap(s, `<div class="gl">${Array.from({ length: Math.max(6, im.length) }, (_, i) => im[i] ? `<div><img src="${e(img(im[i]))}" alt="" loading="lazy"></div>` : `<div>${S.i}</div>`).join('')}</div>`) },
         horarios: s => wrap(s, `<div class="hr">${String(s.items || '').split('\n').filter(x => x.trim()).map(l => { const i = l.indexOf(':'); return i < 0 ? `<div><span>${e(l)}</span></div>` : `<div><span>${e(l.slice(0, i))}</span><b>${e(l.slice(i + 1).trim())}</b></div>` }).join('')}</div>`),
-        contato: s => wrap(s, `<div class="g">${[[tel, '📞', 'Telefone', p.phone, 'tel:' + tel], [wa, '💬', 'WhatsApp', p.wa, w], [p.email, '✉️', 'E-mail', p.email, 'mailto:' + p.email], [p.addr, '📍', 'Endereço', p.addr, p.maps || '#']].filter(x => x[0]).map(x => `<a class="cd" href="${e(x[4])}"><div class="e">${x[1]}</div><h3>${x[2]}</h3><p>${e(x[3])}</p></a>`).join('')}</div>`)
+        contato: s => wrap(s, `<div class="g">${[[tel, '📞', 'Telefone', p.phone, 'tel:' + tel], [wa, '💬', 'WhatsApp', p.wa, w], [p.email, '✉️', 'E-mail', p.email, 'mailto:' + p.email], [p.addr, '📍', 'Endereço', p.addr, safeUrl(p.maps) || '#']].filter(x => x[0]).map(x => `<a class="cd" href="${e(x[4])}"><div class="e">${x[1]}</div><h3>${x[2]}</h3><p>${e(x[3])}</p></a>`).join('')}</div>`)
     };
     const NV = { sobre: 'Sobre', servicos: 'Serviços', produtos: 'Produtos', galeria: 'Galeria', depoimentos: 'Depoimentos', contato: 'Contato' }, seen = {}, nl = sec.filter(s => NV[s.type] && !seen[s.type] && (seen[s.type] = 1));
     const h0 = sec.find(s => s.type == 'hero') || { text: '' }, logo = `${p.logo ? `<img src="${e(img(p.logo))}" alt="">` : S.i} ${e(p.name)}`;
     return `<nav><a class="lg" href="#">${logo}</a><button id="mn" aria-label="Menu">☰</button><div class="m">${nl.map(s => `<a href="#${s.id}">${NV[s.type]}</a>`).join('')}</div></nav>` +
         sec.map((s, i) => R[s.type](s).replace('class="w', 'class="w' + (i % 2 ? ' alt' : ''))).join('') +
-        `<footer><div class="fg"><div><div class="lg" style="color:#fff">${logo}</div><p>${e(h0.text)}</p></div><div><h4>Navegação</h4>${nl.map(s => `<a href="#${s.id}">${NV[s.type]}</a>`).join('')}</div><div><h4>Contato</h4>${p.phone ? `<p>${e(p.phone)}</p>` : ''}${p.email ? `<p>${e(p.email)}</p>` : ''}${p.addr ? `<p>${e(p.addr)}</p>` : ''}${p.ig ? `<a href="${e(p.ig)}">Instagram</a>` : ''}${p.fb ? `<a href="${e(p.fb)}">Facebook</a>` : ''}</div></div><div class="cp">© ${new Date().getFullYear()} ${e(p.name)}. Todos os direitos reservados.</div></footer>${w ? `<a class="wf" href="${w}" aria-label="WhatsApp">💬</a>` : ''}`
+        `<footer><div class="fg"><div><div class="lg" style="color:#fff">${logo}</div><p>${e(h0.text)}</p></div><div><h4>Navegação</h4>${nl.map(s => `<a href="#${s.id}">${NV[s.type]}</a>`).join('')}</div><div><h4>Contato</h4>${p.phone ? `<p>${e(p.phone)}</p>` : ''}${p.email ? `<p>${e(p.email)}</p>` : ''}${p.addr ? `<p>${e(p.addr)}</p>` : ''}${[[p.ig, 'Instagram'], [p.fb, 'Facebook']].map(([link, label]) => safeUrl(link) ? `<a href="${e(safeUrl(link))}">${label}</a>` : '').join('')}</div></div><div class="cp">© ${new Date().getFullYear()} ${e(p.name)}. Todos os direitos reservados.</div></footer>${w ? `<a class="wf" href="${w}" aria-label="WhatsApp">💬</a>` : ''}`
 }
 function page(p, img, mode, y) {
     const th = mode == 'th';
     return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(p.name)}</title>${mode == 'pv' || mode == 'pr' ? '<base target="_blank">' : ''}${mode == 'ext' ? '<link rel="stylesheet" href="style.css">' : `<style>${css(p, img)}${th ? '.rv{opacity:1;transform:none}' : ''}</style>`}</head><body>${body(p, img)}${mode == 'demo' ? '<div style="position:fixed;top:70px;right:12px;background:#111d;color:#fff;font:600 12px system-ui;padding:8px 12px;border-radius:99px;z-index:99">Prévia demonstrativa — não é o site final</div>' : ''}${mode == 'ext' ? '<script src="script.js"></script>' : th ? '' : `<script>${JS}</script>`}${mode == 'pv' ? `<script>addEventListener('load',function(){scrollTo({top:${+y || 0},behavior:'instant'})});addEventListener('scroll',function(){parent.postMessage({sp:scrollY},'*')})</script>` : ''}</body></html>`
 }
-const thumb = p => `<iframe srcdoc="${e(page(p, s => s, 'th'))}" tabindex="-1"></iframe>`;
+const thumb = p => `<iframe sandbox="" srcdoc="${e(page(p, s => s, 'th'))}" tabindex="-1"></iframe>`;

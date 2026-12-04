@@ -13,6 +13,7 @@ css/app.css           estilo (CSS) da interface
 js/utils.js           utilidades, ícones, avisos, janelas, gerador de ZIP
 js/site-runtime.js    JavaScript que roda dentro do site gerado
 js/templates.js       segmentos e modelos (adicione novos aqui)
+js/sanitize.js        validação de projetos carregados/importados e de links
 js/site.js            gerador do site (HTML + CSS dos sites criados)
 js/state.js           projetos, desfazer/refazer, salvamento automático
 js/ui.js              painel, galeria de modelos e editor
@@ -23,6 +24,9 @@ A ordem dos `<script>` no `index.html` importa: não troque.
 
 ## Onde ficam os projetos
 No armazenamento local do navegador. Use Exportar > Backup (.json) para guardar ou levar para outro computador, e Importar para restaurar.
+
+## Testes
+Com Node.js 18 ou superior: `node --test "tests/*.test.js"`. Não há dependências para instalar.
 
 ## Atalhos
 Ctrl/Cmd + Z desfazer, + Y refazer, + S salvar, + Enter apresentar, Esc voltar.
