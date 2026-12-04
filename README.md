@@ -10,6 +10,9 @@ Opcional no VS Code: extensão **Live Server** > "Open with Live Server".
 ```
 index.html            estrutura (HTML) da interface
 css/app.css           estilo (CSS) da interface
+js/icons.js           ícones SVG (Lucide, licença em licenses/)
+js/font-data.js       fontes embutidas em base64 (licenças em licenses/)
+js/fonts.js           pares de fontes e tamanhos de texto
 js/utils.js           utilidades, ícones, avisos, janelas, gerador de ZIP
 js/site-runtime.js    JavaScript que roda dentro do site gerado
 js/templates.js       segmentos e modelos (adicione novos aqui)

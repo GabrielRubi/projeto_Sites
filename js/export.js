@@ -8,7 +8,7 @@ function ex(k) {
     if (k == 'json') dl(n + '.sitepreview.json', JSON.stringify(p), 'application/json');
     else if (k == 'html' || k == 'demo') dl(n + (k == 'demo' ? '-demo' : '') + '.html', page(p, s => s, k == 'demo' ? 'demo' : ''), 'text/html');
     else {
-        const f = [], m = {}; let c = 0; const img = s => { if (!s || s.slice(0, 5) != 'data:') return s || ''; if (!m[s]) { const x = ((s.match(/image\/(\w+)/) || [])[1] || 'jpg').replace('jpeg', 'jpg'); m[s] = 'images/img' + (++c) + '.' + x; f.push({ name: m[s], data: b64(s) }) } return m[s] }, en = s => new TextEncoder().encode(s), html = page(p, img, 'ext'), cs = css(p, img);
+        const f = [], m = {}; let c = 0; const img = s => { if (!s || s.slice(0, 5) != 'data:') return s || ''; if (!m[s]) { const [, kind, type] = s.match(/^data:(\w+)\/(\w+)/); m[s] = (kind == 'font' ? 'fonts/font' : 'images/img') + (++c) + '.' + type.replace('jpeg', 'jpg'); f.push({ name: m[s], data: b64(s) }) } return m[s] }, en = s => new TextEncoder().encode(s), html = page(p, img, 'ext'), cs = css(p, img);
         f.unshift({ name: 'index.html', data: en(html) }, { name: 'style.css', data: en(cs) }, { name: 'script.js', data: en(JS) }); dl(n + '.zip', zip(f), 'application/zip')
     }
     toast('Exportação concluída', 'ok')

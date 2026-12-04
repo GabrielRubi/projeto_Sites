@@ -43,7 +43,7 @@ test('resets colors and style options that are not allowed values', () => {
     const project = importProject(app, { c1: '</style><script>alert(1)</script>', c2: 'red', font: 'x', btn: 'x', gap: 'x', tpl: 7 });
     assert.equal(project.c1, '#9c2f1a');
     assert.equal(project.c2, '#f0b03a');
-    assert.deepEqual([project.font, project.btn, project.gap, project.tpl], ['serif', 'round', 'normal', 0]);
+    assert.deepEqual([project.font, project.btn, project.gap, project.tpl], ['editorial', 'round', 'normal', 0]);
 });
 
 test('discards images that are not base64 raster data urls', () => {

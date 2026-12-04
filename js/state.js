@@ -6,6 +6,7 @@ const save = () => { try { localStorage.setItem('sp_projects', JSON.stringify(P)
 const saveAndReport = () => { const saved = save(); stat(saved ? 'Salvo' : 'Não salvo'); return saved };
 const stat = t => { const s = $('#st'); if (s) { s.textContent = (t == 'Salvo' ? '✓ ' : '● ') + t; s.className = 'stt ' + (t == 'Salvo' ? 'ok' : 'wr') } };
 const sc = id => cur.sections.find(x => x.id == id);
+function moveSection(sections, fromId, toId) { const from = sections.findIndex(x => x.id == fromId), to = sections.findIndex(x => x.id == toId); if (from < 0 || to < 0) return; sections.splice(to, 0, ...sections.splice(from, 1)) }
 function commit() { clearTimeout(tm2); if (!cur) return true; const s = JSON.stringify(cur); if (s !== last) { U.push(last); if (U.length > 60) U.shift(); R2 = []; last = s } return saveAndReport() }
 function touch() { stat('Alterações não salvas'); clearTimeout(tm1); tm1 = setTimeout(pv, 120); clearTimeout(tm2); tm2 = setTimeout(commit, 600) }
 function chg() { commit(); panel(); pv() }
