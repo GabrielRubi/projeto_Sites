@@ -6,6 +6,11 @@ Criador de prévias de sites para comércios locais. Roda 100% no navegador, sem
 Dê duplo clique em `index.html` (Chrome, Edge ou Firefox).
 Opcional no VS Code: extensão **Live Server** > "Open with Live Server".
 
+## Desenvolvimento com recarga automática
+Com Node.js e Make instalados, rode `make dev` e abra o endereço exibido (padrão `http://localhost:5173`; outra porta: `make dev PORT=3000`). A página recarrega quando um arquivo é salvo. `make test` roda os testes.
+Sem Make: `node tools/dev-server.js`. No Windows, o Make pode ser instalado com `winget install ezwinports.make`.
+Os projetos abertos por esse endereço ficam separados dos abertos pelo duplo clique.
+
 ## Estrutura
 ```
 index.html            estrutura (HTML) da interface
