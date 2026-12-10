@@ -8,7 +8,13 @@ function inkFor(color) {
     return red * 299 + green * 587 + blue * 114 > 140000 ? '#111' : '#fff';
 }
 
+/* Modelo com visual próprio (js/layouts.js), ou nada para o visual padrão */
+const layoutFor = p => LAYOUTS[(SEG[p.seg].lay || [])[p.tpl]];
+const hourRows = items => String(items || '').split('\n').filter(x => x.trim()).map(l => { const i = l.indexOf(':'); return i < 0 ? [l.trim(), ''] : [l.slice(0, i).trim(), l.slice(i + 1).trim()] });
+
 function css(p, img) {
+    const layout = layoutFor(p);
+    if (layout) return layout.css(p, img);
     const dark = SEG[p.seg].k && p.tpl == 0, outline = p.btn == 'outline', font = fontStyles(p.font, img),
         spacing = { compact: '56px', normal: '84px', wide: '120px' }[p.gap],
         radius = p.btn == 'square' ? '2px' : p.btn == 'round' ? '999px' : '8px',
@@ -61,6 +67,8 @@ function priceList(layout, items, brand) {
 const serviceIcon = (segment, section, index) => (section.icons || [])[index] || segment.icons[index % segment.icons.length];
 
 function body(p, img) {
+    const layout = layoutFor(p);
+    if (layout) return layout.body(p, img);
     const S = SEG[p.seg], T = p.tpl, sec = p.sections, wa = (p.wa || '').replace(/\D/g, ''), tel = (p.phone || '').replace(/\D/g, ''), w = wa && 'https://wa.me/55' + wa.replace(/^55/, ''), ct = (sec.find(s => s.type == 'contato') || {}).id,
         H = s => `<h2>${e(s.title)}</h2>${s.text ? `<p class="sb">${e(s.text)}</p>` : ''}`, wrap = (s, h) => `<section class="w" id="${s.id}"><div class="in rv">${H(s)}${h || ''}</div></section>`,
         brand = p.icon || S.i, art = p.banner ? '<div class="ar"></div>' : `<div class="ar">${icon(brand)}</div>`;
@@ -76,7 +84,7 @@ function body(p, img) {
         produtos: s => wrap(s, priceList(S.layout, s.items, brand)),
         depoimentos: s => wrap(s, `<div class="g">${lines(s.items).map(a => `<div class="cd">${icon('quote')}<p class="tq">${e(a[1])}</p><h3>${e(a[0])}</h3></div>`).join('')}</div>`),
         galeria: s => { const im = s.imgs || []; return wrap(s, `<div class="gl">${im.length ? im.map(src => `<div><img src="${e(img(src))}" alt="" loading="lazy"></div>`).join('') : `<div class="ph">${icon('image')}Foto do local</div>`.repeat(3)}</div>`) },
-        horarios: s => wrap(s, `<div class="hr">${String(s.items || '').split('\n').filter(x => x.trim()).map(l => { const i = l.indexOf(':'); return i < 0 ? `<div><span>${e(l)}</span></div>` : `<div><span>${e(l.slice(0, i))}</span><b>${e(l.slice(i + 1).trim())}</b></div>` }).join('')}</div>`),
+        horarios: s => wrap(s, `<div class="hr">${hourRows(s.items).map(([day, time]) => `<div><span>${e(day)}</span>${time ? `<b>${e(time)}</b>` : ''}</div>`).join('')}</div>`),
         contato: s => wrap(s, `<div class="g">${[[tel, 'phone', 'Telefone', p.phone, 'tel:' + tel], [wa, 'message-circle', 'WhatsApp', p.wa, w], [p.email, 'mail', 'E-mail', p.email, 'mailto:' + p.email], [p.addr, 'map-pin', 'Endereço', p.addr, safeUrl(p.maps) || '#']].filter(x => x[0]).map(x => `<a class="cd" href="${e(x[4])}">${icon(x[1])}<h3>${x[2]}</h3><p>${e(x[3])}</p></a>`).join('')}</div>`)
     };
     const seen = {}, nl = sec.filter(s => NAV_LABELS[s.type] && !seen[s.type] && (seen[s.type] = 1)),

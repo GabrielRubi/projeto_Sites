@@ -71,3 +71,19 @@ test('moves a section to the position of another', () => {
     assert.equal(order('c', 'a'), 'cab');
     assert.equal(order('a', 'zz'), 'abc');
 });
+
+test('academia power renders its own layout with plans, facts and carousel', () => {
+    const html = app.run(`(() => { const p = mk('academia', 0, 'Loja'); p.addr = 'Rua A'; p.maps = 'maps.example.com'; p.banner = 'data:image/png;base64,AAAA'; const s = p.sections.find(s => s.type == 'produtos'); s.incl = 'Musculação\\nCardio'; return page(p, s => s, 'pr') })()`);
+    assert.match(html, /class="labels"/);
+    assert.match(html, /class="plans"/);
+    assert.match(html, /Todos os planos incluem/);
+    assert.match(html, /class="in facts"/);
+    assert.match(html, /id="car"/);
+    assert.match(html, /id="mn"/);
+    assert.doesNotMatch(app.run("page(mk('academia', 1, 'Loja'), s => s, 'pr')"), /class="labels"/);
+});
+
+test('keeps the plan inclusions field when a project is loaded', () => {
+    const incl = app.run(`(() => { const p = mk('academia', 0, 'Loja'); p.sections.find(s => s.type == 'produtos').incl = 'A\\nB'; return norm(JSON.parse(JSON.stringify(p))).sections.find(s => s.type == 'produtos').incl })()`);
+    assert.equal(incl, 'A\nB');
+});

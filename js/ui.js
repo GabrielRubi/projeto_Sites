@@ -40,7 +40,7 @@ function edit(id) {
         else if (a == 'add') { const c = mkSecs(SEG[cur.seg], cur.name).find(x => x.type == $('#ns').value); c.id = u(); S.push(c); openS = c.id }
         else if (a == 'cg') S[i].imgs = [];
         else if (a == 'tpl') cur.tpl = +b.dataset.tp;
-        else if (a == 'rm') cur.logo = cur.banner = '';
+        else if (a == 'rm') cur[b.dataset.rm] = '';
         else if (a == 'pal') [cur.c1, cur.c2] = SEG[cur.seg].palettes[+b.dataset.n];
         else return;
         chg()
@@ -73,7 +73,7 @@ function panel() {
         `<div class="row add"><select id="ns">${Object.entries(TY).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><button class="b pr" data-a="add">${I('plus')} Adicionar</button></div>`;
     else if (tab == 'v') h = `<div class="lb">Modelo</div><div class="row">${[0, 1].map(t => `<button class="b${cur.tpl == t ? ' on' : ''}" data-a="tpl" data-tp="${t}">${SEG[cur.seg].t[t]}</button>`).join('')}</div><div class="lb">Cores</div>${paletteButtons()}<div class="row"><div>${fi('Principal', 'type="color" data-k="c1"', cur.c1)}</div><div>${fi('Secundária', 'type="color" data-k="c2"', cur.c2)}</div></div>
   <div class="lb">Estilo</div>${se('Tipografia', 'font', Object.entries(FONT_PAIRS).map(([key, pair]) => [key, pair.label]))}${se('Tamanho do texto', 'size', [['small', 'Pequeno'], ['medium', 'Médio'], ['large', 'Grande']])}<label class="fl">Ícone da marca (sem logotipo)</label>${iconSelect('data-k="icon"', cur.icon)}${se('Botões', 'btn', [['round', 'Arredondado'], ['square', 'Quadrado'], ['outline', 'Contorno']])}${se('Espaçamento das seções', 'gap', [['compact', 'Compacto'], ['normal', 'Normal'], ['wide', 'Amplo']])}
-  <div class="lb">Imagens</div><div class="row"><label class="b">${I('img')} Logotipo<input type="file" accept="image/*" hidden data-img="logo"></label><label class="b">${I('img')} Banner<input type="file" accept="image/*" hidden data-img="banner"></label></div><div class="row" style="margin-top:8px"><button class="b" data-a="rm">Remover logotipo e banner</button></div>`;
+  <div class="lb">Imagens</div><div class="row"><label class="b">${I('img')} Logotipo<input type="file" accept="image/*" hidden data-img="logo"></label><label class="b">${I('img')} Banner<input type="file" accept="image/*" hidden data-img="banner"></label></div><div class="row" style="margin-top:8px"><button class="b" data-a="rm" data-rm="logo"${cur.logo ? '' : ' disabled'}>Remover logotipo</button><button class="b" data-a="rm" data-rm="banner"${cur.banner ? '' : ' disabled'}>Remover banner</button></div>`;
     else h = [['phone', 'Telefone'], ['wa', 'WhatsApp (com DDD)'], ['email', 'E-mail'], ['addr', 'Endereço'], ['maps', 'Link do Google Maps'], ['ig', 'Instagram (link)'], ['fb', 'Facebook (link)']].map(f => fi(f[1], `data-k="${f[0]}"`, cur[f[0]])).join('');
     $('#pf').innerHTML = h
 }

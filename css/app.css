@@ -68,6 +68,12 @@ h3 {
     transform: scale(.96)
 }
 
+.b:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    pointer-events: none
+}
+
 .b.pr {
     background: var(--ac);
     border-color: var(--ac);
